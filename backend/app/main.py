@@ -74,7 +74,11 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         # /health logs a dedicated CRONJOB RECEIVED console line; avoid duplicate INFO noise.
         log_fn = logger.debug if request.url.path == "/health" else logger.info
         log_fn(
-            "Request completed",
+            "%s %s -> %d (%.2fms)",
+            request.method,
+            request.url.path,
+            response.status_code,
+            duration_ms,
             extra={
                 "request_id": request_id,
                 "method": request.method,
@@ -97,8 +101,9 @@ def create_app(settings: Settings | None = None) -> FastAPI:
             content={"detail": "Internal server error", "request_id": request_id},
         )
 
-    @app_instance.get(
+    @app_instance.api_route(
         "/",
+        methods=["GET", "HEAD"],
         tags=["meta"],
         response_model=ServiceInfoResponse,
         summary="Service metadata",

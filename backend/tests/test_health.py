@@ -16,6 +16,7 @@ def test_root_returns_service_metadata(client):
     body = resp.json()
     assert body["service"] == "Backend Health Service"
     assert body["endpoints"]["health"] == "/health"
+    assert client.head("/").status_code == 200
 
 
 def test_get_health_logs_cron_ping_and_tracks_count(client, caplog):
